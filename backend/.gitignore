@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Generados por la app
+backend/qrs/*.png
+
+# Basura que quedó en backend (no se usa en este proyecto Python)
+backend/node_modules/
+backend/package.json
+backend/package-lock.json
+
+.DS_Store
+Thumbs.db
