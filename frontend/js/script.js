@@ -54,13 +54,13 @@ async function generarQR() {
         return;
     }
 
-    if (text.length > 2000 || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/.test(text)) {
+    if (text.length > 2000 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(text)) {
         error.textContent = "El texto supera el límite o contiene caracteres no válidos.";
         input.focus();
         return;
     }
 
-    if (/^www\\./i.test(text)) {
+    if (/^www\./i.test(text)) {
         error.textContent = "Agregá http:// o https:// al inicio del enlace.";
         input.focus();
         return;
