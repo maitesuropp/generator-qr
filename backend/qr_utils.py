@@ -24,8 +24,8 @@ def nombre_desde_texto(texto: str) -> str:
     return f"{base}_{sufijo}.png"
 
 
-def generar_qr(data: str):
+def generar_qr(data: str, color: str = "#000000"):
     qr = qrcode.QRCode(box_size=10, border=4)
     qr.add_data(data)
     qr.make(fit=True)
-    return qr.make_image(fill_color="black", back_color="white").get_image()
+    return qr.make_image(fill_color=color, back_color="white").get_image()
