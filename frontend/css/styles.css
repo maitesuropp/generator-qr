@@ -123,6 +123,26 @@ input:focus {
     margin-top: 10px;
 }
 
+.color-label {
+    margin-top: 22px;
+}
+
+.color-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+input[type="color"] {
+    width: 48px;
+    height: 38px;
+    padding: 4px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
 .generate {
     width: 100%;
     margin-top: 24px;
