@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Generá códigos QR a partir de enlaces o texto y descargalos como PNG.">
+    <meta name="description" content="Generá códigos QR personalizados y descargalos en PNG, JPG o SVG.">
     <title>QR | Generador de códigos QR</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,6 +34,8 @@
                 id="text"
                 placeholder="https://tu-pagina.com"
                 autocomplete="off"
+                maxlength="2000"
+                required
                 aria-describedby="hint error"
             >
 
@@ -44,6 +46,19 @@
                 <input type="color" id="qr-color" value="#000000" aria-label="Elegir color del código QR">
                 <span id="color-value">#000000</span>
             </div>
+
+            <label class="label color-label" for="qr-background">Color de fondo</label>
+            <div class="color-picker">
+                <input type="color" id="qr-background" value="#ffffff" aria-label="Elegir color de fondo del QR">
+                <span id="background-value">#FFFFFF</span>
+            </div>
+
+            <label class="label color-label" for="qr-format">Formato de descarga</label>
+            <select id="qr-format" aria-label="Formato del archivo QR">
+                <option value="png">PNG (recomendado)</option>
+                <option value="jpg">JPG</option>
+                <option value="svg">SVG (vectorial)</option>
+            </select>
 
             <button class="generate" id="btn" type="button">
                 Generar código QR
