@@ -13,6 +13,7 @@ const colorValue = document.getElementById("color-value");
 const backgroundInput = document.getElementById("qr-background");
 const backgroundValue = document.getElementById("background-value");
 const formatInput = document.getElementById("qr-format");
+const formatNote = document.getElementById("format-note");
 
 colorInput.addEventListener("input", () => {
     colorValue.textContent = colorInput.value.toUpperCase();
@@ -20,6 +21,14 @@ colorInput.addEventListener("input", () => {
 
 backgroundInput.addEventListener("input", () => {
     backgroundValue.textContent = backgroundInput.value.toUpperCase();
+});
+
+formatInput.addEventListener("change", () => {
+    limpiarQR();
+    const svgSelected = formatInput.value === "svg";
+    colorInput.disabled = svgSelected;
+    backgroundInput.disabled = svgSelected;
+    formatNote.hidden = !svgSelected;
 });
 
 btn.addEventListener("click", generarQR);
@@ -76,7 +85,7 @@ async function generarQR() {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ text, color: colorInput.value, background: backgroundInput.value, format: formatInput.value })
+            body: JSON.stringify({\n                text,\n                color: formatInput.value === "svg" ? "#000000" : colorInput.value,\n                background: formatInput.value === "svg" ? "#ffffff" : backgroundInput.value,\n                format: formatInput.value\n            })
         });
 
         if (!res.ok) {
