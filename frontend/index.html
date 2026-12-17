@@ -1,361 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>QR | Generador QR</title>
+    <meta name="description" content="Generá códigos QR a partir de enlaces o texto y descargalos como PNG.">
+    <title>QR | Generador de códigos QR</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --primary: #8b5cf6;
-            --primary-dark: #7c3aed;
-            --background: #0f1020;
-            --card: #1a1b30;
-            --text: #f4f3ff;
-            --muted: #a4a5bd;
-            --border: rgba(255,255,255,0.09);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            color: var(--text);
-            background:
-                radial-gradient(circle at 15% 15%, #29204b 0, transparent 35%),
-                radial-gradient(circle at 85% 85%, #1d2850 0, transparent 35%),
-                var(--background);
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* NAVBAR */
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 25px 8%;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .logo {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .logo span {
-            color: var(--primary);
-        }
-
-        .tag {
-            color: var(--muted);
-            font-size: 13px;
-            border: 1px solid var(--border);
-            padding: 8px 14px;
-            border-radius: 30px;
-        }
-
-        /* CONTENIDO */
-
-        main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 70px 20px;
-        }
-
-        .hero {
-            text-align: center;
-            max-width: 600px;
-            margin-bottom: 40px;
-        }
-
-        .badge {
-            display: inline-block;
-            background: rgba(139,92,246,0.13);
-            color: #c4b5fd;
-            border: 1px solid rgba(139,92,246,0.3);
-            padding: 8px 15px;
-            border-radius: 30px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 25px;
-        }
-
-        h1 {
-            font-size: clamp(32px, 5vw, 48px);
-            line-height: 1.15;
-            letter-spacing: -2px;
-            margin-bottom: 20px;
-        }
-
-        h1 span {
-            background: linear-gradient(90deg, #a78bfa, #60a5fa);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
-        .hero p {
-            color: var(--muted);
-            font-size: 16px;
-            line-height: 1.7;
-        }
-
-        /* CARD */
-
-        .generator {
-            width: 100%;
-            max-width: 540px;
-            background: rgba(26,27,48,0.85);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 32px;
-            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
-        }
-
-        .label {
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 12px;
-            display: block;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        input {
-            width: 100%;
-            background: #111225;
-            border: 1px solid #34354e;
-            border-radius: 12px;
-            padding: 17px 16px;
-            font-size: 15px;
-            color: white;
-            outline: none;
-            transition: 0.25s;
-        }
-
-        input::placeholder {
-            color: #777991;
-        }
-
-        input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(139,92,246,0.12);
-        }
-
-        .hint {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 10px;
-        }
-
-        .generate {
-            width: 100%;
-            margin-top: 24px;
-            padding: 16px;
-            border: none;
-            border-radius: 12px;
-            color: white;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            background: linear-gradient(100deg, #8b5cf6, #6366f1);
-            box-shadow: 0 8px 25px rgba(124,58,237,0.25);
-            transition: 0.25s;
-        }
-
-        .generate:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 30px rgba(124,58,237,0.4);
-        }
-
-        .generate:disabled {
-            opacity: 0.6;
-            cursor: wait;
-            transform: none;
-        }
-
-        /* RESULTADO */
-
-        .result {
-            display: none;
-            margin-top: 30px;
-            padding-top: 30px;
-            border-top: 1px solid var(--border);
-            text-align: center;
-            animation: appear 0.4s ease;
-        }
-
-        .result h3 {
-            font-size: 17px;
-            margin-bottom: 8px;
-        }
-
-        .result p {
-            font-size: 13px;
-            color: var(--muted);
-            margin-bottom: 20px;
-        }
-
-        .qr-container {
-            display: inline-flex;
-            padding: 18px;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 0 35px rgba(139,92,246,0.15);
-        }
-
-        #preview {
-            display: none;
-            width: 220px;
-            height: 220px;
-            object-fit: contain;
-        }
-
-        .download {
-            display: inline-block;
-            margin-top: 24px;
-            padding: 14px 25px;
-            background: #262641;
-            border: 1px solid #454565;
-            border-radius: 12px;
-            color: white;
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: 0.2s;
-        }
-
-        .download:hover {
-            background: var(--primary-dark);
-            border-color: var(--primary);
-        }
-
-        #error {
-            color: #fca5a5;
-            font-size: 13px;
-            margin-top: 15px;
-            line-height: 1.5;
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            color: #777991;
-            font-size: 12px;
-            border-top: 1px solid var(--border);
-        }
-
-        footer span {
-            color: #a78bfa;
-        }
-
-        @keyframes appear {
-            from {
-                opacity: 0;
-                transform: translateY(15px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 600px) {
-            header {
-                padding: 20px;
-            }
-
-            main {
-                padding: 45px 16px;
-            }
-
-            .generator {
-                padding: 24px 20px;
-                border-radius: 18px;
-            }
-
-            h1 {
-                letter-spacing: -1px;
-            }
-
-            #preview {
-                width: 190px;
-                height: 190px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
-
     <header>
-        <div class="logo">QR<span>.</span></div>
-        <div class="tag"> Generador gratuito</div>
+        <div class="logo">QR</div>
     </header>
 
     <main>
-
         <section class="hero">
-            <div class="badge">SIMPLE · RÁPIDO · GRATUITO</div>
-
             <h1>Tus enlaces,<br>en un <span>código QR.</span></h1>
-
             <p>
                 Transformá cualquier enlace o texto en un código QR
-                listo para compartir. Generá, descargá y conectá.
+                listo para compartir. Generá y descargá en segundos.
             </p>
         </section>
 
         <section class="generator">
+            <label class="label" for="text">¿Qué querés convertir en QR?</label>
 
-            <label class="label" for="text">
-                ¿Qué querés convertir en QR?
-            </label>
+            <input
+                type="text"
+                id="text"
+                placeholder="https://tu-pagina.com"
+                autocomplete="off"
+                aria-describedby="hint error"
+            >
 
-            <div class="input-wrapper">
-                <input
-                    type="text"
-                    id="text"
-                    placeholder="https://tu-pagina.com"
-                    autocomplete="off"
-                >
-            </div>
+            <p class="hint" id="hint">Pegá un enlace o escribí cualquier texto.</p>
 
-            <p class="hint">
-                Pegá un enlace o escribí cualquier texto.
-            </p>
-
-            <button class="generate" id="btn">
-                Generar código QR →
+            <button class="generate" id="btn" type="button">
+                Generar código QR
             </button>
 
-            <p id="error"></p>
+            <p id="error" role="alert"></p>
 
             <div class="result" id="result">
-
-                <h3>¡Tu QR está listo!</h3>
-
+                <h3>Tu código QR está listo</h3>
                 <p>Escanealo con tu celular o descargalo.</p>
 
                 <div class="qr-container">
@@ -365,106 +56,16 @@
                 <br>
 
                 <a id="download" class="download" download="qr.png">
-                    ↓ Descargar código QR
+                    Descargar código QR
                 </a>
-
             </div>
-
         </section>
-
     </main>
 
     <footer>
-        QR Generator · Generación de códigos QR
+        Herramienta de generación de códigos QR
     </footer>
 
-    <script>
-        const API = "http://127.0.0.1:5000/api/qr";
-
-        let currentUrl = null;
-
-        const btn = document.getElementById("btn");
-        const input = document.getElementById("text");
-        const error = document.getElementById("error");
-        const result = document.getElementById("result");
-        const preview = document.getElementById("preview");
-        const download = document.getElementById("download");
-
-        btn.addEventListener("click", generarQR);
-
-        input.addEventListener("keydown", (event) => {
-            if (event.key === "Enter") {
-                generarQR();
-            }
-        });
-
-        async function generarQR() {
-
-            const text = input.value.trim();
-
-            error.textContent = "";
-
-            if (!text) {
-                error.textContent = "Ingresá un texto o enlace para continuar.";
-                input.focus();
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = "Generando tu QR...";
-
-            result.style.display = "none";
-
-            try {
-
-                const res = await fetch(API, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ text })
-                });
-
-                if (!res.ok) {
-                    const data = await res.json().catch(() => ({}));
-                    throw new Error(data.error || "No se pudo generar el QR.");
-                }
-
-                const blob = await res.blob();
-
-                if (currentUrl) {
-                    URL.revokeObjectURL(currentUrl);
-                }
-
-                currentUrl = URL.createObjectURL(blob);
-
-                preview.src = currentUrl;
-                preview.style.display = "block";
-
-                download.href = currentUrl;
-
-                result.style.display = "block";
-
-                result.scrollIntoView({
-                    behavior: "smooth",
-                    block: "nearest"
-                });
-
-            } catch (err) {
-
-                error.textContent =
-                    err.message === "Failed to fetch"
-                    ? "No pudimos conectar con el servidor. Verificá que Python esté ejecutándose."
-                    : err.message;
-
-            } finally {
-
-                btn.disabled = false;
-                btn.textContent = "Generar código QR →";
-
-            }
-        }
-    </script>
-
+    <script src="js/script.js"></script>
 </body>
 </html>
