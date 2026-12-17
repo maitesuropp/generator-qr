@@ -10,12 +10,25 @@ const preview = document.getElementById("preview");
 const download = document.getElementById("download");
 
 btn.addEventListener("click", generarQR);
+input.addEventListener("input", limpiarQR);
 
 input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
         generarQR();
     }
 });
+
+function limpiarQR() {
+    error.textContent = "";
+    result.style.display = "none";
+    preview.removeAttribute("src");
+    download.removeAttribute("href");
+
+    if (currentUrl) {
+        URL.revokeObjectURL(currentUrl);
+        currentUrl = null;
+    }
+}
 
 async function generarQR() {
     const text = input.value.trim();
