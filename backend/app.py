@@ -12,6 +12,7 @@ app = Flask(__name__)
 CORS(app)
 
 os.makedirs("qrs", exist_ok=True)
+COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 @app.post("/api/qr")
@@ -27,21 +28,33 @@ def crear_qr():
 
     data = raw.strip()
     color = payload.get("color", "#000000")
-    if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
-        return jsonify({"error": "El color seleccionado no es válido."}), 400
+    fondo = payload.get("background", "#ffffff")
+    formato = payload.get("format", "png")
+
+    if not isinstance(color, str) or not COLOR_RE.fullmatch(color):
+        return jsonify({"error": "El color del QR no es válido."}), 400
+    if not isinstance(fondo, str) or not COLOR_RE.fullmatch(fondo):
+        return jsonify({"error": "El color de fondo no es válido."}), 400
+    if formato not in {"png", "jpg", "svg"}:
+        return jsonify({"error": "El formato solicitado no es válido."}), 400
 
     try:
-        img = generar_qr(data, color)
+        img = generar_qr(data, color, fondo, formato)
+        nombre = nombre_desde_texto(data, formato)
+        buf = io.BytesIO()
+
+        if formato == "svg":
+            img.save(buf)
+            mimetype = "image/svg+xml"
+        else:
+            img.save(os.path.join("qrs", nombre), format=formato.upper())
+            img.save(buf, format=formato.upper())
+            mimetype = "image/jpeg" if formato == "jpg" else "image/png"
+
+        buf.seek(0)
+        return send_file(buf, mimetype=mimetype, download_name=nombre)
     except Exception:
         return jsonify({"error": "No se pudo generar el QR. Probá con un texto más corto o distinto."}), 400
-
-    nombre = nombre_desde_texto(data)
-    img.save(os.path.join("qrs", nombre))
-
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    buf.seek(0)
-    return send_file(buf, mimetype="image/png", download_name=nombre)
 
 
 if __name__ == "__main__":
