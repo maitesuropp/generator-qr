@@ -1,5 +1,6 @@
 import io
 import os
+import re
 
 from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
@@ -25,9 +26,12 @@ def crear_qr():
         return jsonify({"error": error}), 400
 
     data = raw.strip()
+    color = payload.get("color", "#000000")
+    if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+        return jsonify({"error": "El color seleccionado no es válido."}), 400
 
     try:
-        img = generar_qr(data)
+        img = generar_qr(data, color)
     except Exception:
         return jsonify({"error": "No se pudo generar el QR. Probá con un texto más corto o distinto."}), 400
 
