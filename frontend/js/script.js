@@ -8,6 +8,12 @@ const error = document.getElementById("error");
 const result = document.getElementById("result");
 const preview = document.getElementById("preview");
 const download = document.getElementById("download");
+const colorInput = document.getElementById("qr-color");
+const colorValue = document.getElementById("color-value");
+
+colorInput.addEventListener("input", () => {
+    colorValue.textContent = colorInput.value.toUpperCase();
+});
 
 btn.addEventListener("click", generarQR);
 input.addEventListener("input", limpiarQR);
@@ -51,7 +57,7 @@ async function generarQR() {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ text })
+            body: JSON.stringify({ text, color: colorInput.value })
         });
 
         if (!res.ok) {
