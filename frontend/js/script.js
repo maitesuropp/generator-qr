@@ -10,9 +10,16 @@ const preview = document.getElementById("preview");
 const download = document.getElementById("download");
 const colorInput = document.getElementById("qr-color");
 const colorValue = document.getElementById("color-value");
+const backgroundInput = document.getElementById("qr-background");
+const backgroundValue = document.getElementById("background-value");
+const formatInput = document.getElementById("qr-format");
 
 colorInput.addEventListener("input", () => {
     colorValue.textContent = colorInput.value.toUpperCase();
+});
+
+backgroundInput.addEventListener("input", () => {
+    backgroundValue.textContent = backgroundInput.value.toUpperCase();
 });
 
 btn.addEventListener("click", generarQR);
@@ -47,6 +54,18 @@ async function generarQR() {
         return;
     }
 
+    if (text.length > 2000 || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/.test(text)) {
+        error.textContent = "El texto supera el límite o contiene caracteres no válidos.";
+        input.focus();
+        return;
+    }
+
+    if (/^www\\./i.test(text)) {
+        error.textContent = "Agregá http:// o https:// al inicio del enlace.";
+        input.focus();
+        return;
+    }
+
     btn.disabled = true;
     btn.textContent = "Generando tu QR...";
     result.style.display = "none";
@@ -57,7 +76,7 @@ async function generarQR() {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ text, color: colorInput.value })
+            body: JSON.stringify({ text, color: colorInput.value, background: backgroundInput.value, format: formatInput.value })
         });
 
         if (!res.ok) {
@@ -75,6 +94,8 @@ async function generarQR() {
         preview.src = currentUrl;
         preview.style.display = "block";
         download.href = currentUrl;
+        download.download = `qr.${formatInput.value}`;
+        download.textContent = `Descargar QR en ${formatInput.value.toUpperCase()}`;
         result.style.display = "block";
 
         result.scrollIntoView({
