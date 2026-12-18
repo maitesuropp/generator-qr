@@ -28,9 +28,7 @@ def test_api_rechaza_formato_no_permitido():
 def test_api_devuelve_qr_png(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     cliente = qr_app.app.test_client()
-
     respuesta = cliente.post("/api/qr", json={"text": "Hola", "format": "png"})
-
     assert respuesta.status_code == 200
     assert respuesta.mimetype == "image/png"
     assert len(respuesta.data) > 0
@@ -48,3 +46,22 @@ def test_endpoint_health_devuelve_ok():
     respuesta = cliente.get("/api/health")
     assert respuesta.status_code == 200
     assert respuesta.get_json() == {"status": "ok"}
+
+
+def test_headers_de_seguridad_presentes():
+    respuesta = qr_app.app.test_client().get("/api/health")
+    assert respuesta.headers["X-Content-Type-Options"] == "nosniff"
+    assert respuesta.headers["X-Frame-Options"] == "DENY"
+    assert respuesta.headers["Referrer-Policy"] == "no-referrer"
+    assert respuesta.headers["Cache-Control"] == "no-store"
+
+
+def test_api_limita_solicitudes_por_ip(monkeypatch):
+    monkeypatch.setenv("QR_RATE_LIMIT", "2 per minute")
+    app_limitada = qr_app.crear_app()
+    cliente = app_limitada.test_client()
+    assert cliente.post("/api/qr", json={"text": ""}).status_code == 400
+    assert cliente.post("/api/qr", json={"text": ""}).status_code == 400
+    respuesta = cliente.post("/api/qr", json={"text": ""})
+    assert respuesta.status_code == 429
+    assert "error" in respuesta.get_json()
