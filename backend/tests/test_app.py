@@ -1,4 +1,3 @@
-import os
 import sys
 from pathlib import Path
 
@@ -28,7 +27,6 @@ def test_api_rechaza_formato_no_permitido():
 
 def test_api_devuelve_qr_png(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    os.makedirs("qrs", exist_ok=True)
     cliente = qr_app.app.test_client()
 
     respuesta = cliente.post("/api/qr", json={"text": "Hola", "format": "png"})
@@ -36,3 +34,17 @@ def test_api_devuelve_qr_png(tmp_path, monkeypatch):
     assert respuesta.status_code == 200
     assert respuesta.mimetype == "image/png"
     assert len(respuesta.data) > 0
+    assert not (tmp_path / "qrs").exists()
+
+
+def test_api_rechaza_formato_de_tipo_invalido():
+    cliente = qr_app.app.test_client()
+    respuesta = cliente.post("/api/qr", json={"text": "Hola", "format": ["png"]})
+    assert respuesta.status_code == 400
+
+
+def test_endpoint_health_devuelve_ok():
+    cliente = qr_app.app.test_client()
+    respuesta = cliente.get("/api/health")
+    assert respuesta.status_code == 200
+    assert respuesta.get_json() == {"status": "ok"}
