@@ -15,6 +15,14 @@ const backgroundValue = document.getElementById("background-value");
 const formatInput = document.getElementById("qr-format");
 const formatNote = document.getElementById("format-note");
 const colorOptions = document.getElementById("color-options");
+const INPUT_STORAGE_KEY = "qr-generator-text";
+
+// Recupera el texto ingresado anteriormente, incluso después de actualizar la página.
+try {
+    input.value = localStorage.getItem(INPUT_STORAGE_KEY) || "";
+} catch (err) {
+    // Si el navegador bloquea el almacenamiento local, el generador sigue funcionando.
+}
 
 colorInput.addEventListener("input", () => {
     colorValue.textContent = colorInput.value.toUpperCase();
@@ -32,7 +40,14 @@ formatInput.addEventListener("change", () => {
 });
 
 btn.addEventListener("click", generarQR);
-input.addEventListener("input", limpiarQR);
+input.addEventListener("input", () => {
+    limpiarQR();
+    try {
+        localStorage.setItem(INPUT_STORAGE_KEY, input.value);
+    } catch (err) {
+        // El guardado es opcional; no interrumpir el uso del generador.
+    }
+});
 
 input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
