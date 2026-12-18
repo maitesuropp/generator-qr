@@ -302,3 +302,6 @@ footer {
         height: 190px;
     }
 }
+
+/* La vista previa se muestra cuando React renderiza el resultado. */
+.result #preview { display: block; }
