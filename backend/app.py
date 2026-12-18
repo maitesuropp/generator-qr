@@ -47,14 +47,16 @@ def crear_qr():
             img.save(buf)
             mimetype = "image/svg+xml"
         else:
-            img.save(os.path.join("qrs", nombre), format=formato.upper())
-            img.save(buf, format=formato.upper())
+            pillow_format = "JPEG" if formato == "jpg" else "PNG"
+            img.save(os.path.join("qrs", nombre), format=pillow_format)
+            img.save(buf, format=pillow_format)
             mimetype = "image/jpeg" if formato == "jpg" else "image/png"
 
         buf.seek(0)
         return send_file(buf, mimetype=mimetype, download_name=nombre)
-    except Exception:
-        return jsonify({"error": "No se pudo generar el QR. Probá con un texto más corto o distinto."}), 400
+    except Exception as exc:
+        app.logger.exception("Error al generar QR: %s", exc)
+        return jsonify({"error": "No se pudo generar el QR. Revisá los datos y el formato."}), 400
 
 
 if __name__ == "__main__":
