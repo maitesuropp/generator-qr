@@ -65,3 +65,25 @@ def test_api_limita_solicitudes_por_ip(monkeypatch):
     respuesta = cliente.post("/api/qr", json={"text": ""})
     assert respuesta.status_code == 429
     assert "error" in respuesta.get_json()
+
+
+def test_api_genera_qr_wifi():
+    respuesta = qr_app.app.test_client().post("/api/qr", json={"type": "wifi", "ssid": "Casa", "password": "clave1234", "security": "WPA"})
+    assert respuesta.status_code == 200
+    assert respuesta.mimetype == "image/png"
+
+
+def test_api_genera_qr_whatsapp():
+    respuesta = qr_app.app.test_client().post("/api/qr", json={"type": "whatsapp", "phone": "+54 9 11 1234-5678", "message": "Hola"})
+    assert respuesta.status_code == 200
+    assert respuesta.mimetype == "image/png"
+
+
+def test_api_rechaza_wifi_invalido():
+    respuesta = qr_app.app.test_client().post("/api/qr", json={"type": "wifi", "ssid": "", "password": "clave1234", "security": "WPA"})
+    assert respuesta.status_code == 400
+
+
+def test_api_rechaza_whatsapp_invalido():
+    respuesta = qr_app.app.test_client().post("/api/qr", json={"type": "whatsapp", "phone": "123", "message": ""})
+    assert respuesta.status_code == 400
