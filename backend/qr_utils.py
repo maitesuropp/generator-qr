@@ -17,7 +17,7 @@ def nombre_desde_texto(texto: str, formato: str = "png") -> str:
     else:
         base = t
 
-    base = re.sub(r'[<>:"/\\|?*\\x00-\\x1f]+', "_", base)
+    base = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", base)
     base = re.sub(r"\s+", "_", base).strip(" ._-")
     base = base[:60] or "qr"
 
