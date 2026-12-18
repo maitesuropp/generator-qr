@@ -4,13 +4,16 @@ import re
 
 from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
 from qr_utils import generar_qr, nombre_desde_texto
-from validators import MAX_TEXT_LENGTH, validar_texto
+from validators import validar_texto
 
 MAX_REQUEST_SIZE = 16 * 1024
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 FORMATOS_PERMITIDOS = {"png", "jpg", "svg"}
+QR_RATE_LIMIT = os.getenv("QR_RATE_LIMIT", "10 per minute")
 
 
 def crear_app():
@@ -22,15 +25,31 @@ def crear_app():
     allowed_origins = [origin.strip() for origin in origins_env.split(",") if origin.strip()]
     CORS(app, resources={r"/api/*": {"origins": allowed_origins}})
 
+    # Memoria local por defecto; REDIS_URL comparte límites entre instancias/workers.
+    limiter = Limiter(key_func=get_remote_address, app=app, default_limits=[], storage_uri=os.getenv("REDIS_URL", "memory://"))
+
+    @app.after_request
+    def agregar_headers_seguridad(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
     @app.errorhandler(413)
     def solicitud_demasiado_grande(_error):
         return jsonify({"error": "La solicitud es demasiado grande."}), 413
+
+    @app.errorhandler(429)
+    def limite_de_solicitudes(_error):
+        return jsonify({"error": "Hiciste demasiadas solicitudes. Esperá un minuto e intentá de nuevo."}), 429
 
     @app.get("/api/health")
     def health_check():
         return jsonify({"status": "ok"}), 200
 
     @app.post("/api/qr")
+    @limiter.limit(QR_RATE_LIMIT)
     def crear_qr_endpoint():
         payload = request.get_json(silent=True)
         if not isinstance(payload, dict):
@@ -85,8 +104,11 @@ app = crear_app()
 
 
 if __name__ == "__main__":
+    debug_enabled = os.getenv("FLASK_DEBUG", "false").lower() == "true"
+    if os.getenv("FLASK_ENVIRONMENT", "production").lower() == "production" and debug_enabled:
+        raise RuntimeError("FLASK_DEBUG no puede estar activo en producción.")
     app.run(
         host="0.0.0.0",
         port=int(os.getenv("PORT", "5000")),
-        debug=os.getenv("FLASK_DEBUG", "false").lower() == "true",
+        debug=debug_enabled,
     )
