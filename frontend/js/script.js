@@ -14,6 +14,7 @@ const backgroundInput = document.getElementById("qr-background");
 const backgroundValue = document.getElementById("background-value");
 const formatInput = document.getElementById("qr-format");
 const formatNote = document.getElementById("format-note");
+const colorOptions = document.getElementById("color-options");
 
 colorInput.addEventListener("input", () => {
     colorValue.textContent = colorInput.value.toUpperCase();
@@ -26,8 +27,7 @@ backgroundInput.addEventListener("input", () => {
 formatInput.addEventListener("change", () => {
     limpiarQR();
     const svgSelected = formatInput.value === "svg";
-    colorInput.disabled = svgSelected;
-    backgroundInput.disabled = svgSelected;
+    colorOptions.hidden = svgSelected;
     formatNote.hidden = !svgSelected;
 });
 
